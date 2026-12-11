@@ -3753,7 +3753,8 @@ function moveLens(cont, anim){
   } else if(anim && px==null && !reduce && lens.animate){ lens.animate([{opacity:0,transform:'translateX('+x+'px) scale(.7)'},{opacity:1,transform:'translateX('+x+'px)'}],{duration:300,easing:'cubic-bezier(.2,1.3,.4,1)'}); }
   lens._x=x; lens._w=w;
 }
-function pop(el){ if(!el || reduce || !el.animate) return; el.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(.3,1.5,.5,1)'}); }
+// o pulo usa a propriedade "scale" (e não transform): não apaga o deslocamento de quem já está posicionado com transform (ex.: o botão "óbito")
+function pop(el){ if(!el || reduce || !el.animate) return; el.animate([{scale:'1'},{scale:'1.08'},{scale:'1'}],{duration:300,easing:'cubic-bezier(.3,1.5,.5,1)'}); }
 function render(){ if(SX) SX.fecha(); if(PICK) fecharPick(true); if(typeof DATA_NOVA!=='undefined') DATA_NOVA=null;
   var wide=wideMQ.matches;
   document.body.classList.toggle('wide', wide);
@@ -7972,7 +7973,7 @@ var DOC_T={
   dieta:{n:'Dieta enteral', s:'dispensação de nutrição', c:'#34c759', L:'N'},
   curativo:{n:'Materiais', s:'curativo ou traqueostomia', c:'#ff375f', L:'+'},
   energia:{n:'Energia', s:'tarifa social (Energia Azul)', c:'#ffcc00', L:'E'},
-  inss:{n:'INSS', s:'incapacidade', c:'#ff9500', L:'I'},
+  inss:{n:'Estado clínico', s:'incapacidade e dependência', c:'#ff9500', L:'EC'},
   vida:{n:'Prova de vida', s:'com o responsável', c:'#8e8e93', L:'V'},
   curatela:{n:'Curatela', s:'para o processo judicial', c:'#a2845e', L:'J'},
   livre:{n:'Laudo livre', s:'cabeçalho, paciente e CID', c:'#636366', L:'L'},
@@ -8250,7 +8251,7 @@ GESTOS.d={ item:function(pr){ var d=docAchar(pr[1]); return d? {tipo:'d', d:d, p
   apaga:function(it){ apagarDoc(it.d); },
   menu:function(it){ var d=it.d, p=it.p, T=DOC_T[docTef(d)]||{n:'Documento'};
     return {titulo:(d.t==='receita' && d.f && d.f.padN? d.f.padN : T.n)+' · '+docNomeLinha(d)+(d.em? ' · '+ddmm(diaLocal(d.em)) : ''), grupos:[
-      [{nome:'Ver', ic:I.eye, fn:function(){ docVer(d); }}, {nome:'Baixar PDF', ic:I.dl, fn:function(){ docBaixarDe(d); }}, p || d.sem? {nome:'Refazer com a data de hoje', ic:I.newf, fn:function(){ docRefazerAbrir(d); }} : null],
+      [{nome:'Ver', ic:I.eye, fn:function(){ docVer(d); }}, {nome:'Enviar PDF', ic:I.share, fn:function(){ docBaixarDe(d); }}, p || d.sem? {nome:'Refazer com a data de hoje', ic:I.newf, fn:function(){ docRefazerAbrir(d); }} : null],
       [p && !(tab==='pront' && PRONT===p.id)? {nome:'Prontuário de '+nomeCurto(p), ic:I.pront, fn:function(){ abrirPront(p.id); }} : null],
       [{nome:'Apagar', ic:I.del, red:true, fn:function(){ apagarDoc(d); }}] ]}; } };
 // os blocos dos laudos: os que você mais faz vêm primeiro (a ordem só muda quando a página é aberta de novo)
@@ -8365,7 +8366,7 @@ function rDoc(){ var d=DOC; if(!d){ tab='docs'; pilha=[]; render(); return; }
   if(!rec && DOC_MED[docTef(d)] && !ehMedico(f)) h+='<div class="dav">'+sz(I.info,20)+'<span>'+(docTef(d)==='decl'? 'A Farmácia Popular aceita a declaração assinada por médico (com CRM).' : 'Este documento costuma ser exigido com assinatura e CRM de médico.')+' Com o seu perfil ('+esc(profD().pf)+'), ele sai como “'+esc(docTexto(d).tit)+'”.'+(medEq()? '' : ' Em Ajustes › Documentos dá para pôr o médico da equipe para assinar.')+'</span></div>';
   if(rec) h+=docFormRec(d, p); else h+=docFormLaudo(d, p);
   h+=grupo('Data', docDataLinhas(f, 'd'), '', 'ni');
-  h+='<div class="dacts"><button type="button" class="btn" id="dVer">'+sz(I.eye,18)+'Ver e editar</button><button type="button" class="btn pri" id="dPdf">'+I.dl+'Baixar PDF</button></div>';
+  h+='<div class="dacts"><button type="button" class="btn" id="dVer">'+sz(I.eye,18)+'Ver e editar</button><button type="button" class="btn pri" id="dPdf">'+I.share+'Enviar PDF</button></div>';
   $('#main').innerHTML=h; ligarNav();
   // trocar o paciente (ou fazer em branco): a receita que veio de um padrão continua com os remédios do padrão
   function refaz(np){ var pd= rec && f.pad? rpAchar(f.pad) : null, n= pd? recDePadrao(pd, np) : np? docNovo(d.t, np) : docNovoBranco(d.t); if(d.t==='fralda' && f.modelo) n.f.modelo=f.modelo; n.id=d.id; DOC=n; render(); }
@@ -8407,7 +8408,7 @@ function docFormLaudo(d, p){ var f=d.f, t=docTef(d), g=gen(p), h='';
   if(t==='cama') h+=grupo('', '<div class="ir"><span class="il">Quadro dos documentos<small>Laudo, RG e CPF, cartão SUS'+(marituba()? ' e comprovante' : ', comprovante e o endereço da retirada')+'</small></span>'+lsw(f.caixa!==false,'id="dCx"')+'</div>',
     'O laudo já traz todos os motivos: lesões por pressão e mudança de decúbito, cabeceira elevada, grades contra quedas e a higiene.', 'ni');
   if(t==='dieta') h+=grupo('Dieta', '<div class="ir"><span class="il">Via</span>'+segHtml('dVia', [['gtt','Gastrostomia'],['sne','Sonda nasoenteral']], f.via||'', 'mini')+'</div>'+
-    '<label class="ir"><span class="il">Por mês</span><input class="ri" id="dQtd" value="'+esc(f.qtd||'')+'" placeholder="Ex.: 30 latas de 400 g" autocomplete="off"></label>',
+    '<label class="ir"><span class="il">Por mês</span><input class="ri" id="dQtd" value="'+esc(f.qtd||'')+'" placeholder="Ex.: 30 latas de 400 g" autocomplete="off"></label>'+
     '<div class="ir"><span class="il">Prescrição nutricional em anexo<small>Acrescenta “conforme prescrição nutricional em anexo”</small></span>'+lsw(!!f.anexo,'id="dAnx"')+'</div>',
     'Em branco, o laudo diz só “dispensação de dieta enteral”.', 'ni');
   if(t==='inss') h+=grupo('Incapacidade', '<label class="ir dt'+(f.incDesde?'':' off')+'"><span class="il">Incapaz desde</span><span class="iv">'+(f.incDesde? brDate(f.incDesde) : 'Não informar')+'</span><input type="date" id="dIncD" value="'+esc(f.incDesde||'')+'"></label>'+
@@ -8841,7 +8842,7 @@ function docPrevia(d){ var rec=d.t==='receita';
   if(rec && !recMeds(d).length){ toast('Marque pelo menos um remédio.'); return; }
   var x=rec? null : (d.ed || docTexto(d)), f=d.f, p=docPac(d), cab=(DOC_T[docTef(d)].cab||'A');
   function corpo(){ return docPapel(d); }
-  var foot=(rec?'':'<button class="btn" id="pEd">'+sz(I.pen,17)+'Editar texto</button>')+'<button class="btn pri" id="pDl">'+I.dl+'Baixar PDF</button>';
+  var foot=(rec?'':'<button class="btn" id="pEd">'+sz(I.pen,17)+'Editar texto</button>')+'<button class="btn pri" id="pDl">'+I.share+'Enviar PDF</button>';
   openSheet({html:esc(DOC_T[docTef(d)].n)+' · '+esc(docNomeLinha(d))}, '<div class="papw" id="papw">'+corpo()+'</div>'+(d.ed? '<button type="button" class="dvolta" id="pAuto">Voltar ao texto automático</button>' : ''), foot);
   function escala(){ var w=$('#papw',dlg), pp=$('.pap',dlg); if(!w||!pp) return; var k=w.clientWidth/pp.offsetWidth; pp.style.transform='scale('+k+')'; w.style.height=(pp.offsetHeight*k)+'px'; }
   escala(); setTimeout(escala, 60);
@@ -9375,7 +9376,7 @@ function abrirPront(id){ if(PRONT!==id && !(EVOL && PRONT_EV)) PRONT_EV=null; PR
 function renderSide(){ var sd=$('#side'); if(!sd) return;
   if(tab==='doc' && DOC){
     if(DOC.t==='receita' && !recMeds(DOC).length){ sd.innerHTML='<div class="empty" style="margin:auto">'+I.tDocs+'<b>Prévia da receita</b>Marque pelo menos um remédio.</div>'; return; }
-    sd.innerHTML='<div class="dside"><div class="papw" id="papSide">'+docPapel(DOC)+'</div></div><div class="dsbt"><button type="button" class="btn" id="sdVer">'+sz(I.pen,17)+'Editar texto</button><button type="button" class="btn pri" id="sdPdf">'+I.dl+'Baixar PDF</button></div>';
+    sd.innerHTML='<div class="dside"><div class="papw" id="papSide">'+docPapel(DOC)+'</div></div><div class="dsbt"><button type="button" class="btn" id="sdVer">'+sz(I.pen,17)+'Editar texto</button><button type="button" class="btn pri" id="sdPdf">'+I.share+'Enviar PDF</button></div>';
     var w=$('#papSide'), pp=$('.pap',w); if(w && pp){ var k=w.clientWidth/pp.offsetWidth; pp.style.transform='scale('+k+')'; w.style.height=(pp.offsetHeight*k)+'px'; }
     $('#sdVer').onclick=function(){ docPrevia(DOC); }; $('#sdPdf').onclick=function(){ docBaixar(DOC, this); };
     if(DOC.t==='receita') $('#sdVer').remove(); return; }
@@ -12198,7 +12199,7 @@ async function encPdf(d){ var PL=(await carregarPDF()).lib, pdf=await PL.PDFDocu
 var _encPdf0=docPdf; docPdf=function(d){ return d.t==='enc'? encPdf(d) : _encPdf0(d); };
 var _encPapel0=docPapel; docPapel=function(d){ if(d.t!=='enc') return _encPapel0(d); return '<div class="pap encp">'+encOps(d).map(encSvg).join('')+'</div>'; };
 var _encPrevia0=docPrevia; docPrevia=function(d){ if(d.t!=='enc') return _encPrevia0(d);
-  openSheet({html:'Encaminhamento · '+esc(docNomeLinha(d))}, '<div class="papw" id="papw">'+docPapel(d)+'</div>', '<button class="btn pri" id="pDl">'+I.dl+'Baixar PDF</button>');
+  openSheet({html:'Encaminhamento · '+esc(docNomeLinha(d))}, '<div class="papw" id="papw">'+docPapel(d)+'</div>', '<button class="btn pri" id="pDl">'+I.share+'Enviar PDF</button>');
   function escala(){ var w=$('#papw',dlg), pp=$('.pap',dlg); if(!w||!pp) return; var k=w.clientWidth/pp.offsetWidth; pp.style.transform='scale('+k+')'; w.style.height=(pp.offsetHeight*k)+'px'; }
   escala(); setTimeout(escala, 60);
   $('#pDl',dlg).onclick=function(){ docBaixar(d, this); }; };
@@ -13696,7 +13697,7 @@ async function exaPdf(d){ var PL=(await carregarPDF()).lib, pdf=await PL.PDFDocu
 var _exaPdf0=docPdf; docPdf=function(d){ return d.t==='exa'? exaPdf(d) : _exaPdf0(d); };
 var _exaPapel0=docPapel; docPapel=function(d){ if(d.t!=='exa') return _exaPapel0(d); return '<div class="pap encp">'+exaSvg(exaOps(d))+'</div>'; };
 var _exaPrevia0=docPrevia; docPrevia=function(d){ if(d.t!=='exa') return _exaPrevia0(d);
-  openSheet({html:'Exames · '+esc(docNomeLinha(d))}, '<div class="papw" id="papw">'+docPapel(d)+'</div>', '<button class="btn pri" id="pDl">'+I.dl+'Baixar PDF</button>');
+  openSheet({html:'Exames · '+esc(docNomeLinha(d))}, '<div class="papw" id="papw">'+docPapel(d)+'</div>', '<button class="btn pri" id="pDl">'+I.share+'Enviar PDF</button>');
   function escala(){ var w=$('#papw',dlg), pp=$('.pap',dlg); if(!w||!pp) return; var k=w.clientWidth/pp.offsetWidth; pp.style.transform='scale('+k+')'; w.style.height=(pp.offsetHeight*k)+'px'; }
   escala(); setTimeout(escala, 60);
   $('#pDl',dlg).onclick=function(){ docBaixar(d, this); }; };
@@ -14365,7 +14366,7 @@ function fbAuto(){ if(wideMQ.matches || !dlg.open) return; var ft=$('.ft',dlg); 
 // nome da ação para a barra, a partir do título da folha: "Nova tarefa" → "Adicionar tarefa"; "Editar código" → "Salvar código"; "Próxima visita de…" → "Agendar visita"
 function fbAcao(tit, rot){ var t=(tit||'').replace(/\s+de\s+.*$/,'').trim(), m;
   if(/^Agendar/i.test(rot)) return 'Agendar visita';
-  if(/^Baixar PDF/i.test(rot) && /^Receita/i.test(tit)) return 'Baixar receita';
+  if(/^(Baixar|Enviar) PDF/i.test(rot) && /^Receita/i.test(tit)) return 'Enviar receita';
   if((m=t.match(/^(Nova|Novo)\s+(.+)$/i))) return 'Adicionar '+m[2].toLowerCase();
   if((m=t.match(/^Editar\s+(.+)$/i))) return 'Salvar '+m[1].toLowerCase();
   if((m=t.match(/^(Troca de curativo|Contato|Lesão|Senha da equipe|Levar para)/i))) return (/^Salvar/i.test(rot)? 'Salvar ' : rot+' ')+m[1].replace(/^Troca de /i,'').replace(/^Levar para$/i,'item').replace(/^Senha da equipe$/i,'senha').toLowerCase();
