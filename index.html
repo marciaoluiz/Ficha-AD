@@ -3238,6 +3238,41 @@ body:not(.wide) dialog.sheet.exp.cheia{width:100%;margin:0}
 body:not(.wide) dialog.sheet.exp.kb{margin-top:auto}
 dialog.sheet.exp .sh{transition:padding-top .36s cubic-bezier(.2,.9,.3,1)}
 dialog.sheet.exp .shvolta{transition:width .36s cubic-bezier(.2,.9,.3,1),margin-right .36s cubic-bezier(.2,.9,.3,1),opacity .24s ease,transform .36s cubic-bezier(.2,.9,.3,1)}
+
+/* ===================== 0.9.12 ===================== */
+/* Novo paciente: a barra "Adicionar sem evoluir" em tom neutro */
+.fbi.neutro{color:var(--ink)!important}
+/* Quem foi atendido?: a busca sempre na barra; o círculo laranja cadastra */
+body.picking #pNovo{opacity:0!important;pointer-events:none!important}
+body.picking #pkCad .pkq{opacity:1;pointer-events:auto}
+body.picking #plus.glass{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 80%,#fff),color-mix(in srgb,var(--acc) 92%,transparent))!important;border-color:color-mix(in srgb,var(--acc) 55%,#fff)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 2px rgba(0,0,0,.10),0 8px 22px color-mix(in srgb,var(--acc) 35%,transparent),0 1px 3px rgba(0,0,0,.12)!important;color:#fff!important}
+body.pkbusca #plus .pi2{opacity:1!important;transform:none!important}
+body.pkbusca #plus .pi3{opacity:0!important}
+/* Área: lista de distritos */
+#dArea .emadch{padding:0 14px 14px}
+/* recorte da folha */
+html.rcab,html.rcab body{overflow:hidden}
+#rcOv{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 12px);touch-action:none;-webkit-user-select:none;user-select:none}
+#rcOv .rcTop{text-align:center;color:#fff;padding:4px 16px 10px}
+#rcOv .rcTop b{display:block;font-size:17px}
+#rcOv .rcTop small{color:#a1a1a6;font-size:13px}
+#rcOv .rcMeio{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 22px}
+#rcOv .rcFw{position:relative;max-width:100%;max-height:100%}
+#rcOv .rcFw img{display:block;max-width:calc(100vw - 44px);max-height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom));pointer-events:none}
+#rcOv svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rcOv svg path{fill:rgba(239,143,28,.12);stroke:var(--acc);stroke-width:2.5px;vector-effect:non-scaling-stroke}
+#rcOv .rcH{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;z-index:3}
+#rcOv .rcH::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:rgba(239,143,28,.35);border:2.5px solid var(--acc);box-sizing:border-box}
+#rcOv .rcH.on::after{opacity:0}
+#rcOv .rcE{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;touch-action:none;z-index:2}
+#rcOv .rcE::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:8px;margin:-4px 0 0 -13px;border-radius:4px;background:var(--acc);transform:rotate(var(--a,0deg));box-shadow:0 0 0 2px rgba(0,0,0,.3)}
+#rcOv .rcLupa{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.5);background-repeat:no-repeat;pointer-events:none;display:none;z-index:5;overflow:hidden}
+#rcOv .rcLupa::before,#rcOv .rcLupa::after{content:"";position:absolute;background:var(--acc)}
+#rcOv .rcLupa::before{left:50%;top:32%;bottom:32%;width:2px;margin-left:-1px}
+#rcOv .rcLupa::after{top:50%;left:32%;right:32%;height:2px;margin-top:-1px}
+#rcOv .rcBts{display:flex;gap:12px;padding:14px 16px 0}
+#rcOv .rcBts .btn{flex:1;min-height:52px;font-size:17px}
+#rcOv .rcBts .btn svg{width:18px;height:18px;margin-right:6px}
 </style>
 </head>
 <body>
@@ -4422,7 +4457,7 @@ function pickGota(abrindo, fim){
 }
 // op (opcional): {titulo, escolhe(id)}; sem op é o "+ Nova visita"
 function abrirPick(op){ op=op||{}; var tit=op.titulo||'Quem foi atendido?', escolhe=op.escolhe||function(id){ novoAtend(id); };
-  if(PICK){ pickBusca(!document.body.classList.contains('pkbusca')); return; }
+  if(PICK){ var nv=$('#pNovo',PICK.cad); if(nv) nv.click(); return; }
   var na=fichaAtual().atend.filter(function(a){return a.data===S.ultData;}).map(function(a){return a.pacId;});
   // folha que sobe por baixo (como as outras), e fecha puxando para baixo
   var bg=document.createElement('div'); bg.id='pickBg'; document.body.appendChild(bg);
@@ -4439,6 +4474,8 @@ function abrirPick(op){ op=op||{}; var tit=op.titulo||'Quem foi atendido?', esco
   function lista(){ box.innerHTML=pickLinhas(q.value);
     $$('[data-p]',box).forEach(function(b){ b.onclick=function(){ var id=b.dataset.p; fecharPick(true); escolhe(id); }; }); }
   PICK.lista=lista; lista();
+  var pi2=$('#plus .pi2'); if(pi2) pi2.innerHTML= op.branco? sz(I.docum,24) : sz(I_PESSOA,24);
+  q.addEventListener('focus', function(){ if(PICK) document.body.classList.add('pkbusca'); });
   q.oninput=function(){ lista(); box.scrollTop=0; cad.classList.toggle('tem', !!q.value); pickTeclado(); };
   q.addEventListener('focus', function(){ [60,200,400,700].forEach(function(t){ setTimeout(pickTeclado, t); }); });
   q.addEventListener('blur', function(){ setTimeout(function(){ if(PICK && !q.value && document.activeElement!==q) pickBusca(false); }, 150); });
@@ -11176,9 +11213,10 @@ function pedeFoto(galeria, fn){ if(!FT_IN){ FT_IN=document.createElement('input'
 function guardaFoto(file){ return reduzImg(file, 1600, .82).then(function(b){ return reduzImg(b, 240, .72).then(function(m){ return {b:b, m:m}; }); }); }
 // foto da evolução de uma visita
 function fotoEvoTira(v, galeria){ var a=v.a, p=v.p; if(!p){ toast('O paciente desta visita saiu do cadastro.'); return; }
-  pedeFoto(galeria, function(fl){ toast('Guardando a foto…');
-    guardaFoto(fl).then(function(r){ var f={id:uid(), t:'e', pacId:p.id, d:dataV(a), vf:v.f.id, va:a.id, cr:Date.now()};
-      return Promise.all([fdbPoe('full', f.id, r.b), fdbPoe('mini', f.id, r.m)]).then(function(){ return f; }); })
+  pedeFotoEvo(galeria, function(fl){ toast('Guardando a foto…');
+    var org=RC_ORIG; RC_ORIG=null;
+    guardaFoto(fl).then(function(r){ var f={id:uid(), t:'e', pacId:p.id, d:dataV(a), vf:v.f.id, va:a.id, cr:Date.now()}; if(org) f.cort=1;
+      return Promise.all([fdbPoe('full', f.id, r.b), fdbPoe('mini', f.id, r.m)].concat(org? [fdbPoe('full', f.id+'~o', org)] : [])).then(function(){ return f; }); })
     .then(function(f){ S.fotos=S.fotos||[]; S.fotos.push(f); if(!(a.st&&a.st.foto)) marcaVisita(a, 'foto', true); else save();
       var y=scrollY; if(FS && FS.aberto()){ FS.foca('e', f.id); FS.redesenha(); } render(); scrollTo(0,y); popVic(a.id, 'foto');
       toast('Foto da evolução guardada.', {label:'Ver', fn:function(){ FS.abre(p.id, 'e', a.id); }});
@@ -11557,8 +11595,8 @@ function rFotos(){ var p=pacById(FOTO_P); tab=pilha.pop()||'pac'; render(); if(p
 // o voltar do Android fecha a folha primeiro
 voltaPasso=(function(o){ return function(){ if(FS.volta()) return true; return o(); }; })(voltaPasso);
 // foto da evolução tirada pela página (sem visita hoje): fica sem visita, com a data de hoje
-function fotoEvoSolta(p, galeria){ pedeFoto(!!galeria, function(fl){ toast('Guardando a foto…');
-  guardaFoto(fl).then(function(r){ var f={id:uid(), t:'e', pacId:p.id, d:hoje(), cr:Date.now()}; return Promise.all([fdbPoe('full', f.id, r.b), fdbPoe('mini', f.id, r.m)]).then(function(){ return f; }); })
+function fotoEvoSolta(p, galeria){ pedeFotoEvo(!!galeria, function(fl){ toast('Guardando a foto…'); var org=RC_ORIG; RC_ORIG=null;
+  guardaFoto(fl).then(function(r){ var f={id:uid(), t:'e', pacId:p.id, d:hoje(), cr:Date.now()}; if(org) f.cort=1; return Promise.all([fdbPoe('full', f.id, r.b), fdbPoe('mini', f.id, r.m)].concat(org? [fdbPoe('full', f.id+'~o', org)] : [])).then(function(){ return f; }); })
     .then(function(f){ S.fotos=S.fotos||[]; S.fotos.push(f); save(); FS.foca('e', f.id); FS.redesenha(); toast('Foto da evolução guardada.'); if((S.opc.fotoOnde||'cel')!=='cel') driveFila(true); })
     .catch(function(e){ toast('Não deu para guardar a foto: '+((e && e.message)||'erro')); }); }); }
 // segurar uma foto da evolução e as linhas da lesão
@@ -14390,8 +14428,9 @@ var _edFb=editarPaciente; editarPaciente=function(p, cb, op){
   var cb2=function(e){ if(modo==='so'){ if(orig && typeof PICK!=='undefined' && PICK) fecharPick(true); closeSheet(); render(); return; } if(orig) orig(e); else { render(); novoAtend(e.id); } };
   var r=_edFb.call(this, p, cb2, op), sv=$('#pSave',dlg), ft=$('.ft',dlg);
   if(sv && ft && !wideMQ.matches){ var old=$('.fbar',ft); if(old) old.remove(); ft.classList.remove('ftbar','pino'); ft.removeAttribute('style'); [].forEach.call(ft.children, function(k){ k.classList.remove('fbesc'); });
-    fbMonta(ft, [{ic:I_FMAISLAP, t:'Adicionar e evoluir', fn:function(){ modo='ev'; sv.click(); }}], {ic:I_FMAIS, rot:'Só adicionar', fn:function(){ modo='so'; sv.click(); }});
+    fbMonta(ft, [{ic:I_FMAIS, t:'Adicionar sem evoluir', cls:'neutro', fn:function(){ modo='so'; sv.click(); }}], {ic:I_FMAISLAP, rot:'Adicionar e evoluir', fn:function(){ modo='ev'; sv.click(); }});
     pinoLiga(); }
+  var nm=$('#pNome',dlg); if(nm && !nm.value) try{ nm.focus({preventScroll:true}); }catch(e){}
   return r; };
 
 // ===================== 0.9.6: barra e círculo presos de verdade + o miolo morfa (traço vira o outro desenho; nomes andam e desfocam) =====================
@@ -14802,6 +14841,156 @@ function rAjHist(){ var o=S.opc, h=navbar('Histórico'), ns=S.pacientes.filter(f
 var _histAj=rAj; rAj=function(){ _histAj(); var g=$('#goRec'); if(!g || $('#goHist')) return;
   g.insertAdjacentHTML('afterend', linha({id:'goHist', icon:I_SAIDA, cor:'#ff9500', rot:'Histórico', val:String(S.pacientes.filter(function(p){ return !ativo(p); }).length)}));
   $('#goHist').onclick=function(){ irPara('ajHist'); }; };
+
+// ===================== 0.9.12 =====================
+var I_PESSOA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.6"/><path d="M3 20c.6-3.8 3.2-5.8 6.5-5.8s5.9 2 6.5 5.8"/><path d="M19 8.5v6M16 11.5h6"/></svg>';
+// ---------- Área / EMAD: um cartão; uma EMAD por padrão, várias se ligado em Recursos ----------
+function emadAjustes(){ var sel=$('#dDist'); if(!sel || $('#dArea')) return; var ig=sel.closest('.ig'); if(!ig) return; var bd=$('.igb',ig), ft=$('.igf',ig), varias=!!S.opc.variasEmad, m=meusDistritos();
+  function nome(d){ return d[0]==='MARIT'? 'Marituba' : d[0]; }
+  if(varias) bd.innerHTML='<div id="dArea"><div class="ir"><span class="il">EMADs em que atendo<small>'+m.length+' marcada'+(m.length===1?'':'s')+'</small></span></div><div class="emadch">'+
+      DISTRITOS.map(function(d){ return '<button type="button" class="chip'+(m.indexOf(d[0])>=0?' on':'')+'" data-emo="'+d[0]+'">'+nome(d)+'</button>'; }).join('')+'</div></div>';
+  else bd.innerHTML='<div id="dArea">'+DISTRITOS.map(function(d){ return ckSub('data-dist', d[0], esc(d[0]==='MARIT'? 'Marituba' : d[0]+' · '+d[1]), '', distritoCod()===d[0]); }).join('')+'</div>';
+  if(ft) ft.textContent= varias? 'Marque as EMADs em que atende. O "EMAD …" de cada documento sai a do paciente (pelo bairro), e aparece o filtro por EMAD no Início, Pacientes, Calendário e Resumo.' : 'Define o "EMAD …" dos documentos e a cidade das buscas de endereço. Atende em mais de uma? Ligue em Ajustes › Recursos.';
+  function de(){ var y=scrollY; render(); scrollTo(0,y); }
+  $$('[data-dist]',bd).forEach(function(b){ b.onclick=function(){ S.opc.distrito=b.getAttribute('data-dist'); S.opc.distritos=[]; save(); de(); }; });
+  $$('[data-emo]',bd).forEach(function(b){ b.onclick=function(){ var c=b.dataset.emo, l=meusDistritos(), k=l.indexOf(c);
+    if(k>=0){ if(l.length===1){ toast('Marque pelo menos uma EMAD.'); return; } l.splice(k,1); } else l.push(c);
+    S.opc.distrito=l[0]; S.opc.distritos=l.slice(1); save(); de(); }; }); }
+// quem já tinha mais de uma marcada fica com a opção ligada
+if(S.opc && S.opc.variasEmad==null && meusDistritos().length>1){ S.opc.variasEmad=true; save(); }
+// Recursos: "Atendo em mais de uma EMAD"
+var _rec912=rAjRec; rAjRec=function(){ var r=_rec912.apply(this, arguments); var m=$('#main'); if(!m || $('#oVarias',m)) return r;
+  var g=$('.ig',m); if(!g) return r;
+  g.insertAdjacentHTML('beforebegin', grupo('Equipe', '<div class="ir rcr"><span class="ii" style="--c:#5e5ce6">'+gl('pessoas')+'</span><span class="il">Atendo em mais de uma EMAD<small>Escolho as EMADs em Padrões das visitas › Área</small></span>'+lsw(!!S.opc.variasEmad, 'id="oVarias"')+'</div>', '', 'rcg'));
+  lswLiga($('#oVarias',m).closest('.ig'), function(sw, on){ S.opc.variasEmad=on; if(!on){ var l=meusDistritos(); S.opc.distrito=l[0]||distritoCod(); S.opc.distritos=[]; } save();
+    toast(on? 'Marque as EMADs em Padrões das visitas › Área.' : 'Uma EMAD só: '+((distritoCod()==='MARIT')? 'Marituba' : distritoCod())+'.'); });
+  return r; };
+// ---------- recorte da foto da folha (evolução): acha o texto, cantos e lados arrastáveis, lupa, endireita ----------
+// ===== recorte leve: acha a folha, endireita, contorna o texto =====
+var REC={};
+REC.cinza=function(d,n){ var g=new Float32Array(n); for(var i=0;i<n;i++){ g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]; } return g; };
+REC.otsu=function(g){ var h=new Array(256).fill(0); for(var i=0;i<g.length;i++) h[g[i]|0]++; var tot=g.length, sum=0; for(var t=0;t<256;t++) sum+=t*h[t];
+  var sB=0,wB=0,max=0,th=128; for(var t=0;t<256;t++){ wB+=h[t]; if(!wB) continue; var wF=tot-wB; if(!wF) break; sB+=t*h[t]; var mB=sB/wB, mF=(sum-sB)/wF, v=wB*wF*(mB-mF)*(mB-mF); if(v>max){ max=v; th=t; } } return th; };
+// 1) a folha: a maior mancha clara; os cantos são os pontos mais extremos
+REC.folha=function(img){ var W=img.naturalWidth, H=img.naturalHeight, k=420/Math.max(W,H), w=Math.round(W*k), h=Math.round(H*k);
+  var c=document.createElement('canvas'); c.width=w; c.height=h; var x=c.getContext('2d'); x.drawImage(img,0,0,w,h);
+  var d=x.getImageData(0,0,w,h).data, n=w*h, g=REC.cinza(d,n);
+  // claro e pouco colorido (papel), acima do limiar de Otsu
+  // o papel é o mais claro da foto: limiar perto do branco (o painel cinza-claro não entra)
+  var srt=Array.from(g).sort(function(a,b){ return a-b; }), p97=srt[Math.floor(n*.97)], t=Math.max(REC.otsu(g), p97-38), m0=new Uint8Array(n), m=new Uint8Array(n);
+  for(var i=0;i<n;i++){ var r=d[i*4],gg=d[i*4+1],b=d[i*4+2], sat=Math.max(r,gg,b)-Math.min(r,gg,b); m0[i]= g[i]>t && sat<45 ? 1:0; }
+  // fecha os buracos do texto e da faixa escura do cabeçalho (a tinta não pode partir a folha); depois corta pontes finas com o fundo
+  function caixa(src, r, dil){ var t=new Uint8Array(n), o=new Uint8Array(n);
+    for(var y=0;y<h;y++) for(var X=0;X<w;X++){ var v=dil?0:1; for(var dx=-r;dx<=r;dx++){ var xx=X+dx; var q= xx<0||xx>=w? (dil?0:0) : src[y*w+xx]; if(dil? q : !q){ v=dil?1:0; break; } } t[y*w+X]=v; }
+    for(var y=0;y<h;y++) for(var X=0;X<w;X++){ var v=dil?0:1; for(var dy=-r;dy<=r;dy++){ var yy=y+dy; var q= yy<0||yy>=h? 0 : t[yy*w+X]; if(dil? q : !q){ v=dil?1:0; break; } } o[y*w+X]=v; }
+    return o; }
+  var m=caixa(caixa(m0, 6, true), 9, false);
+  // a maior mancha ligada
+  var lab=new Int32Array(n), best=0, bestN=0, cur=0, st=new Int32Array(n);
+  for(var s=0;s<n;s++){ if(!m[s]||lab[s]) continue; cur++; var sp=0, cnt=0; st[sp++]=s; lab[s]=cur;
+    while(sp){ var p=st[--sp]; cnt++; var px=p%w, py=(p/w)|0;
+      if(px>0 && m[p-1] && !lab[p-1]){ lab[p-1]=cur; st[sp++]=p-1; } if(px<w-1 && m[p+1] && !lab[p+1]){ lab[p+1]=cur; st[sp++]=p+1; }
+      if(py>0 && m[p-w] && !lab[p-w]){ lab[p-w]=cur; st[sp++]=p-w; } if(py<h-1 && m[p+w] && !lab[p+w]){ lab[p+w]=cur; st[sp++]=p+w; } }
+    if(cnt>bestN){ bestN=cnt; best=cur; } }
+  var tl=[0,0,1e9], tr=[0,0,-1e9], br=[0,0,-1e9], bl=[0,0,1e9];
+  for(var p=0;p<n;p++){ if(lab[p]!==best) continue; var X=p%w, Y=(p/w)|0, s1=X+Y, s2=X-Y;
+    if(s1<tl[2]) tl=[X,Y,s1]; if(s1>br[2]) br=[X,Y,s1]; if(s2>tr[2]) tr=[X,Y,s2]; if(s2<bl[2]) bl=[X,Y,s2]; }
+  return [tl,tr,br,bl].map(function(q){ return [q[0]/k, q[1]/k]; }); };
+// homografia: leva os 4 pontos de "de" para "para"
+REC.homog=function(de, pa){ var A=[], B=[]; for(var i=0;i<4;i++){ var x=de[i][0], y=de[i][1], u=pa[i][0], v=pa[i][1];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]); B.push(u); A.push([0,0,0,x,y,1,-v*x,-v*y]); B.push(v); }
+  for(var c=0;c<8;c++){ var piv=c; for(var r=c+1;r<8;r++) if(Math.abs(A[r][c])>Math.abs(A[piv][c])) piv=r; var t=A[c]; A[c]=A[piv]; A[piv]=t; t=B[c]; B[c]=B[piv]; B[piv]=t;
+    for(var r=0;r<8;r++){ if(r===c) continue; var f=A[r][c]/A[c][c]; for(var j=c;j<8;j++) A[r][j]-=f*A[c][j]; B[r]-=f*B[c]; } }
+  var h=B.map(function(b,i){ return b/A[i][i]; }); h.push(1); return h; };
+// 2) endireitar: cada ponto da folha reta busca o seu lugar na foto
+REC.endireita=function(img, P, larg){ var lt=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]), lb=Math.hypot(P[2][0]-P[3][0],P[2][1]-P[3][1]), al=Math.hypot(P[3][0]-P[0][0],P[3][1]-P[0][1]), ar=Math.hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]);
+  var W=larg, H=Math.round(larg*((al+ar)/2)/((lt+lb)/2));
+  var src=document.createElement('canvas'); src.width=img.naturalWidth; src.height=img.naturalHeight; var sx=src.getContext('2d'); sx.drawImage(img,0,0); var S=sx.getImageData(0,0,src.width,src.height).data, SW=src.width, SH=src.height;
+  var h=REC.homog([[0,0],[W,0],[W,H],[0,H]], P), out=document.createElement('canvas'); out.width=W; out.height=H; var ox=out.getContext('2d'), O=ox.createImageData(W,H), od=O.data;
+  for(var y=0;y<H;y++) for(var x=0;x<W;x++){ var z=h[6]*x+h[7]*y+1, u=(h[0]*x+h[1]*y+h[2])/z, v=(h[3]*x+h[4]*y+h[5])/z;
+    var x0=Math.floor(u), y0=Math.floor(v), fx=u-x0, fy=v-y0, o=(y*W+x)*4; if(x0<0||y0<0||x0>=SW-1||y0>=SH-1){ od[o+3]=255; continue; }
+    for(var c=0;c<3;c++){ var a=S[(y0*SW+x0)*4+c], b=S[(y0*SW+x0+1)*4+c], cc=S[((y0+1)*SW+x0)*4+c], dd=S[((y0+1)*SW+x0+1)*4+c]; od[o+c]=(a*(1-fx)+b*fx)*(1-fy)+(cc*(1-fx)+dd*fx)*fy; } od[o+3]=255; }
+  ox.putImageData(O,0,0); return out; };
+// 3) o texto: tinta bem mais escura que o papel em volta; tira as linhas compridas (tabela) e os pontinhos soltos
+REC.texto=function(cv){ var W=cv.width, H=cv.height, d=cv.getContext('2d').getImageData(0,0,W,H).data, n=W*H, g=REC.cinza(d,n);
+  var I=new Float64Array((W+1)*(H+1)); for(var y=0;y<H;y++){ var s=0; for(var x=0;x<W;x++){ s+=g[y*W+x]; I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+s; } }
+  var R=Math.round(W/40), ink=new Uint8Array(n);
+  for(var y=0;y<H;y++) for(var x=0;x<W;x++){ var a=Math.max(0,x-R), b=Math.max(0,y-R), c=Math.min(W,x+R+1), e=Math.min(H,y+R+1), m=(I[e*(W+1)+c]-I[b*(W+1)+c]-I[e*(W+1)+a]+I[b*(W+1)+a])/((c-a)*(e-b));
+    ink[y*W+x]= g[y*W+x] < m-28 ? 1:0; }
+  // linhas da folha (mesmo tracejadas): linhas e colunas com muita tinta fina saem
+  var rowc=new Int32Array(H); for(var y=0;y<H;y++){ var c=0; for(var x=0;x<W;x++) if(ink[y*W+x]) c++; rowc[y]=c; }
+  for(var y=0;y<H;y++){ var c=rowc[y]+(y>0?rowc[y-1]:0)+(y<H-1?rowc[y+1]:0); if(c>W*.2) for(var x=0;x<W;x++){ var i=y*W+x; if(!ink[i]) continue; var cima=0; for(var k=3;k<=5;k++){ if(y-k>=0 && ink[i-k*W]) cima++; if(y+k<H && ink[i+k*W]) cima++; } if(cima<2) ink[i]=2; } }
+  for(var x=0;x<W;x++){ var c=0; for(var y=0;y<H;y++) if(ink[y*W+x]) c++; if(c>H*.16) for(var y=0;y<H;y++){ var i=y*W+x; if(!ink[i]) continue; var lado=0; for(var k=3;k<=5;k++){ if(x-k>=0 && ink[i-k]) lado++; if(x+k<W && ink[i+k]) lado++; } if(lado<2) ink[i]=2; } }
+  var LH=W*.12, LV=H*.06;
+  for(var y=0;y<H;y++){ var x=0; while(x<W){ if(!ink[y*W+x]){ x++; continue; } var x1=x; while(x1<W && (ink[y*W+x1] || (x1+1<W && ink[y*W+x1+1]))) x1++; if(x1-x>LH) for(var q=x;q<x1;q++) ink[y*W+q]=2; x=x1; } }
+  for(var x=0;x<W;x++){ var y=0; while(y<H){ if(!ink[y*W+x]){ y++; continue; } var y1=y; while(y1<H && (ink[y1*W+x] || (y1+1<H && ink[(y1+1)*W+x]))) y1++; if(y1-y>LV) for(var q=y;q<y1;q++) ink[q*W+x]=2; y=y1; } }
+  // manchas: só as que parecem letra (nem um pontinho, nem uma linha)
+  var lab=new Int32Array(n), st=new Int32Array(n), cur=0, M=Math.round(W*.02), boxes=[];
+  for(var s0=0;s0<n;s0++){ if(ink[s0]!==1||lab[s0]) continue; cur++; var sp=0,cnt=0,x0=1e9,y0=1e9,x1=-1,y1=-1; st[sp++]=s0; lab[s0]=cur;
+    while(sp){ var p=st[--sp]; cnt++; var px=p%W, py=(p/W)|0; if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py;
+      for(var dy=-1;dy<=1;dy++) for(var dx=-1;dx<=1;dx++){ var qx=px+dx, qy=py+dy; if(qx<0||qy<0||qx>=W||qy>=H) continue; var q=qy*W+qx; if(ink[q]===1 && !lab[q]){ lab[q]=cur; st[sp++]=q; } } }
+    var bw=x1-x0+1, bh=y1-y0+1, linha= (bw>bh*4 && cnt/bw<4.5) || (bh>bw*4 && cnt/bh<4.5);
+    if(cnt>=14 && !linha && x0>M && y0>M && x1<W-M && y1<H-M && bh>=W*.009 && bw<W*.35 && bh<H*.12) boxes.push([x0,y0,x1,y1,cnt]); }
+  // o bloco de texto: a região onde as letras estão mais juntas (grade de células; fica o maior grupo de células cheias)
+  if(!boxes.length) return null;
+  var C=Math.round(W/22), gw=Math.ceil(W/C), gh=Math.ceil(H/C), cel=new Int32Array(gw*gh);
+  boxes.forEach(function(b){ var cx=((b[0]+b[2])/2/C)|0, cy=((b[1]+b[3])/2/C)|0; cel[cy*gw+cx]++; });
+  var cheia=new Uint8Array(gw*gh); for(var i=0;i<cel.length;i++) cheia[i]= cel[i]>=2? 1:0;
+  // junta células cheias vizinhas (até 1 célula vazia no meio, por causa das entrelinhas)
+  var gl=new Int32Array(gw*gh), gq=[], gid=0, melhor=null, mN=0;
+  for(var s0=0;s0<gl.length;s0++){ if(!cheia[s0]||gl[s0]) continue; gid++; var fila=[s0], tot=0, mem=[]; gl[s0]=gid;
+    while(fila.length){ var q=fila.pop(); tot+=cel[q]; mem.push(q); var qx=q%gw, qy=(q/gw)|0;
+      for(var dy=-3;dy<=3;dy++) for(var dx=-2;dx<=2;dx++){ var rx=qx+dx, ry=qy+dy; if(rx<0||ry<0||rx>=gw||ry>=gh) continue; var r=ry*gw+rx; if(cheia[r] && !gl[r]){ gl[r]=gid; fila.push(r); } } }
+    if(tot>mN){ mN=tot; melhor=mem; } }
+  var X0=1e9,Y0=1e9,X1=-1,Y1=-1, dentro={}; melhor.forEach(function(q){ dentro[q]=1; });
+  boxes.forEach(function(b){ var cx=((b[0]+b[2])/2/C)|0, cy=((b[1]+b[3])/2/C)|0; if(!dentro[cy*gw+cx]) return; X0=Math.min(X0,b[0]); Y0=Math.min(Y0,b[1]); X1=Math.max(X1,b[2]); Y1=Math.max(Y1,b[3]); });
+  var pd=Math.round(W*.025); return {x:Math.max(0,X0-pd), y:Math.max(0,Y0-pd), w:Math.min(W,X1+pd)-Math.max(0,X0-pd), h:Math.min(H,Y1+pd)-Math.max(0,Y0-pd), ink:ink}; };
+
+var RC_ORIG=null;
+function pedeFotoEvo(galeria, fn){ pedeFoto(galeria, function(fl){ recorteAbre(fl, function(final, org){ RC_ORIG=org||null; fn(final); }); }); }
+function recorteAbre(file, fim){
+  reduzImg(file, 1600, .9).then(function(orig){ var url=URL.createObjectURL(orig), img=new Image();
+    img.onload=function(){ monta(); }; img.onerror=function(){ URL.revokeObjectURL(url); fim(file, null); }; img.src=url;
+    var ov, fw, pg, lupa, P, H=[], E=[];
+    function monta(){
+      ov=document.createElement('div'); ov.id='rcOv';
+      ov.innerHTML='<div class="rcTop"><b>Recortar a folha</b><small>Arraste os cantos ou os lados</small></div><div class="rcMeio"><div class="rcFw"><img alt="Foto da folha"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path/></svg><div class="rcLupa"></div></div></div>'+
+        '<div class="rcBts"><button type="button" class="btn" data-rc="pula">Pular</button><button type="button" class="btn pri" data-rc="ok">Usar</button></div>';
+      document.body.appendChild(ov); document.documentElement.classList.add('rcab');
+      fw=$('.rcFw',ov); pg=$('path',ov); lupa=$('.rcLupa',ov); $('img',ov).src=url;
+      for(var i=0;i<4;i++){ var e=document.createElement('div'); e.className='rcE'; fw.appendChild(e); E.push(e); ligaLado(e,i); }
+      for(var j=0;j<4;j++){ var h=document.createElement('div'); h.className='rcH'; fw.appendChild(h); H.push(h); ligaCanto(h,j); }
+      acha();
+      $('[data-rc="pula"]',ov).onclick=function(){ fecha(); fim(orig, null); };
+      $('[data-rc="ok"]',ov).onclick=function(){ var bt=this; bt.disabled=true; bt.textContent='Recortando…';
+        setTimeout(function(){ try{ var lg=Math.min(1600, Math.round(Math.max(Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]), Math.hypot(P[2][0]-P[3][0],P[2][1]-P[3][1]))));
+            var cv=REC.endireita(img, P, Math.max(600, lg)); cv.toBlob(function(b){ fecha(); if(b) fim(b, orig); else fim(orig, null); }, 'image/jpeg', .86);
+          }catch(e){ fecha(); fim(orig, null); } }, 30); }; }
+    function fecha(){ if(ov){ ov.remove(); ov=null; } document.documentElement.classList.remove('rcab'); setTimeout(function(){ URL.revokeObjectURL(url); }, 3000); }
+    function acha(){ var W=900, k=W/img.naturalWidth, Hh=Math.round(img.naturalHeight*k), c=document.createElement('canvas'); c.width=W; c.height=Hh; c.getContext('2d').drawImage(img,0,0,W,Hh);
+      var T=null; try{ T=REC.texto(c); }catch(e){}
+      if(T){ var pd=W*.02, x0=Math.max(0,T.x-pd)/k, y0=Math.max(0,T.y-pd)/k, x1=Math.min(W,T.x+T.w+pd)/k, y1=Math.min(Hh,T.y+T.h+pd)/k; P=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]; }
+      else { var m=.06, w=img.naturalWidth, h=img.naturalHeight; P=[[w*m,h*m],[w*(1-m),h*m],[w*(1-m),h*(1-m)],[w*m,h*(1-m)]]; }
+      desenha(); }
+    function desenha(){ var W=img.naturalWidth, Hh=img.naturalHeight, r=fw.getBoundingClientRect();
+      pg.setAttribute('d','M'+P.map(function(q){ return (q[0]/W*100)+','+(q[1]/Hh*100); }).join('L')+'Z');
+      H.forEach(function(h,i){ h.style.left=(P[i][0]/W*100)+'%'; h.style.top=(P[i][1]/Hh*100)+'%'; });
+      E.forEach(function(e,i){ var a=P[i], b=P[(i+1)%4], ang=Math.atan2((b[1]-a[1])/Hh*r.height, (b[0]-a[0])/W*r.width)*180/Math.PI;
+        e.style.left=((a[0]+b[0])/2/W*100)+'%'; e.style.top=((a[1]+b[1])/2/Hh*100)+'%'; e.style.setProperty('--a', ang+'deg'); }); }
+    function mostraLupa(q){ var r=fw.getBoundingClientRect(), Z=3, x=q[0]/img.naturalWidth*r.width, y=q[1]/img.naturalHeight*r.height, L=120;
+      lupa.style.display='block'; lupa.style.backgroundImage='url('+url+')'; lupa.style.backgroundSize=(r.width*Z)+'px '+(r.height*Z)+'px';
+      lupa.style.backgroundPosition=(L/2-x*Z)+'px '+(L/2-y*Z)+'px';
+      lupa.style.left=Math.max(4, Math.min(r.width-L-4, x-L/2))+'px'; lupa.style.top=(y>L+40? y-L-36 : y+36)+'px'; }
+    function ligaCanto(h,i){ h.addEventListener('pointerdown', function(e){ e.preventDefault(); try{ h.setPointerCapture(e.pointerId); }catch(_){} h.classList.add('on'); mostraLupa(P[i]);
+      function mv(ev){ var r=fw.getBoundingClientRect(); P[i]=[Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*img.naturalWidth, Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height))*img.naturalHeight]; desenha(); mostraLupa(P[i]); }
+      function up(){ h.classList.remove('on'); lupa.style.display='none'; h.removeEventListener('pointermove',mv); h.removeEventListener('pointerup',up); h.removeEventListener('pointercancel',up); }
+      h.addEventListener('pointermove',mv); h.addEventListener('pointerup',up); h.addEventListener('pointercancel',up); }); }
+    function ligaLado(e,i){ e.addEventListener('pointerdown', function(ev0){ ev0.preventDefault(); try{ e.setPointerCapture(ev0.pointerId); }catch(_){} var r=fw.getBoundingClientRect(), x0=ev0.clientX, y0=ev0.clientY, a0=P[i].slice(), b0=P[(i+1)%4].slice();
+      function mv(ev){ var dx=(ev.clientX-x0)/r.width*img.naturalWidth, dy=(ev.clientY-y0)/r.height*img.naturalHeight;
+        function cl(q){ return [Math.max(0,Math.min(img.naturalWidth,q[0]+dx)), Math.max(0,Math.min(img.naturalHeight,q[1]+dy))]; } P[i]=cl(a0); P[(i+1)%4]=cl(b0); desenha(); }
+      function up(){ e.removeEventListener('pointermove',mv); e.removeEventListener('pointerup',up); e.removeEventListener('pointercancel',up); }
+      e.addEventListener('pointermove',mv); e.addEventListener('pointerup',up); e.addEventListener('pointercancel',up); }); }
+  }).catch(function(){ fim(file, null); }); }
 save(); aplicarTema(); montarNav(); render();
 
 // ---------- app instalado (site) ----------
